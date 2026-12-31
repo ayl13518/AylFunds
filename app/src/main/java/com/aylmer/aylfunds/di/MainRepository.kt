@@ -66,6 +66,9 @@ interface MainRepository {
 
     fun getExpByType(month: Int,year: Int, id: Long, type: String): Flow<List<ExpTrans>>
 
+    /** Null when nothing suitable was used before, so the user has to pick one. */
+    suspend fun getCategoryForMerchant(merchantKey: String): String?
+
 
     //preference
     fun getAllPreference(): Flow<List<Preferences>>

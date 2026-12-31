@@ -58,6 +58,18 @@ interface expDAO {
             "order by year desc, month desc")
     fun getPrevMonth(): Flow<List<PrevMonth>>
 
+    // Category last used for this merchant (kept in the note), else the last used expense category.
+    // Only returns categories that still exist.
+    @Query( "SELECT category FROM (" +
+            "SELECT budName AS category, 1 AS priority, dateTrans AS usedOn, id AS usedId FROM expTrans " +
+            "WHERE tranType = 'Expense' AND (UPPER(TRIM(note)) = :merchantKey " +
+            "OR SUBSTR(UPPER(TRIM(note)), 1, LENGTH(:merchantKey) + 1) = :merchantKey || ' ') " +
+            "UNION ALL " +
+            "SELECT name, 2, '', 0 FROM preferences WHERE `key` = 'expcat') " +
+            "WHERE category IN (SELECT name FROM budgets WHERE type = 'Expense') " +
+            "ORDER BY priority, usedOn DESC, usedId DESC LIMIT 1")
+    suspend fun getCategoryForMerchant(merchantKey: String): String?
+
 
 
 }

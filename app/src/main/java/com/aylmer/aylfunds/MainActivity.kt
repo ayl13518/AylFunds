@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -27,6 +28,8 @@ import com.aylmer.aylfunds.preference.SettingsScreen
 import com.aylmer.aylfunds.preference.SettingsViewModel
 import com.aylmer.aylfunds.scheduling.AddSchedule
 import com.aylmer.aylfunds.scheduling.ScheduleScreen
+import com.aylmer.aylfunds.sms.EXTRA_OPEN_SMS
+import com.aylmer.aylfunds.sms.SmsScreen
 import com.aylmer.aylfunds.transactions.AddTranScreen
 import com.aylmer.aylfunds.transactions.ExpListScreen
 import com.aylmer.aylfunds.transactions.FilteredTransaction
@@ -98,6 +101,7 @@ class MainActivity : ComponentActivity() {
                     composable<ScreenExpenseList> {
                         ExpListScreen(
                             navController = navController,
+                            openDrafts = it.toRoute<ScreenExpenseList>().openDrafts,
                             onClickList = { tranId, tranType ->
                                 navController.navigate(
                                     ScreenAddTran(tranId, tranType)
@@ -157,6 +161,9 @@ class MainActivity : ComponentActivity() {
                             navController = navController,
                         )
                     }
+                    composable<ScreenSms> {
+                        SmsScreen(navController = navController)
+                    }
                     composable<ScreenSchedule> {
                         ScheduleScreen(
                             navController = navController,
@@ -200,6 +207,12 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // Opened from the "transaction to confirm" notification
+                LaunchedEffect(Unit) {
+                    if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_SMS, false))
+                        navController.navigate(ScreenExpenseList(openDrafts = true))
+                }
+
             }
         }
     }
@@ -209,7 +222,9 @@ class MainActivity : ComponentActivity() {
 object ScreenHome
 
 @Serializable
-object ScreenExpenseList
+data class ScreenExpenseList(
+    val openDrafts: Boolean = false
+)
 
 @Serializable
 object ScreenAccountList
@@ -238,6 +253,9 @@ data class ScreenBudget(
 
 @Serializable
 object ScreenSetting
+
+@Serializable
+object ScreenSms
 
 @Serializable
 object ScreenSchedule

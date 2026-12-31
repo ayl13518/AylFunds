@@ -35,6 +35,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -50,12 +53,16 @@ import com.aylmer.aylfunds.ScreenSetting
 import com.aylmer.aylfunds.data.accounts
 import com.aylmer.aylfunds.data.ExpTrans
 import com.aylmer.aylfunds.data.TransferTransactions
+import com.aylmer.aylfunds.designsys.component.AylTab
+import com.aylmer.aylfunds.designsys.component.AylTabRow
 import com.aylmer.aylfunds.designsys.component.ThemePreviews
 import com.aylmer.aylfunds.models.TransactionType
 import com.aylmer.aylfunds.models.RollingList
 import com.aylmer.aylfunds.models.BalanceList
 import com.aylmer.aylfunds.navigation.AylTopBar
 import com.aylmer.aylfunds.navigation.NavigationBottomBar
+import com.aylmer.aylfunds.sms.DraftList
+import com.aylmer.aylfunds.sms.SmsViewModel
 import com.aylmer.aylfunds.ui.theme.NewNavTheme
 import com.aylmer.aylfunds.ui.theme.expenseColor
 import com.aylmer.aylfunds.ui.theme.incomeColor
@@ -70,6 +77,8 @@ import java.time.Month
 fun ExpListScreen(
     navController: NavHostController = rememberNavController(),
     viewModel: ExpTransViewModel = hiltViewModel(),
+    smsViewModel: SmsViewModel = hiltViewModel(),
+    openDrafts: Boolean = false,
     onClickList: (tranId: Long, tranType: String) -> Unit,
     modifier: Modifier = Modifier,
 ){
@@ -79,6 +88,8 @@ fun ExpListScreen(
     val transferMonthList by viewModel.transferMonthList.collectAsStateWithLifecycle()
     val accountBalance by viewModel.accountBalance.collectAsStateWithLifecycle()
     val currentMonth = state.selectedMonth
+    val drafts by smsViewModel.drafts.collectAsStateWithLifecycle()
+    var showDrafts by rememberSaveable { mutableStateOf(openDrafts) }
 
 
     val rollTransList=roll2(transMonthList,transferMonthList,accountBalance)
@@ -105,6 +116,7 @@ fun ExpListScreen(
             .fillMaxWidth(),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
+            Column {
                 AylTopBar(
                     titleRes = "",
                     navigationIcon = Icons.Rounded.Dehaze,
@@ -117,8 +129,22 @@ fun ExpListScreen(
                     onActionClick2 = {navController.navigate(ScreenSchedule)}
                 )
 
-                Box(modifier = Modifier
-                    .padding(top = 90.dp)
+                AylTabRow(selectedTabIndex = if (showDrafts) 1 else 0) {
+                    AylTab(
+                        selected = !showDrafts,
+                        onClick = { showDrafts = false },
+                        text = { Text(text = "All") },
+                    )
+                    AylTab(
+                        selected = showDrafts,
+                        onClick = { showDrafts = true },
+                        text = {
+                            Text(text = if (drafts.isEmpty()) "To confirm" else "To confirm (${drafts.size})")
+                        },
+                    )
+                }
+
+                if (!showDrafts) Box(modifier = Modifier
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .fillMaxWidth(),
                     contentAlignment = Alignment.BottomEnd) {
@@ -143,6 +169,7 @@ fun ExpListScreen(
                             Text(text = " > ",color = MaterialTheme.colorScheme.onPrimary)     }
                     }
                 }
+            }
         },
         bottomBar = {
             NavigationBottomBar(
@@ -151,7 +178,8 @@ fun ExpListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            // Hidden on the drafts tab, where it would cover the Confirm buttons
+            if (!showDrafts) FloatingActionButton(
                 onClick = {
                     navController.navigate(ScreenAddTran(0))
                 },
@@ -160,7 +188,8 @@ fun ExpListScreen(
             }
         }
     ){ paddingValues ->
-        LazyColumn(
+        if (showDrafts) DraftList(viewModel = smsViewModel, contentPadding = paddingValues)
+        else LazyColumn(
             modifier = Modifier
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures { change, dragAmount ->

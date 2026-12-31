@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.aylmer.aylfunds.ScreenSms
 import com.aylmer.aylfunds.designsys.component.DropdownList
 import com.aylmer.aylfunds.navigation.AylTopBar
 import java.io.BufferedInputStream
@@ -150,6 +151,10 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 defaultSelectedItem = defaultAccount.toString()
             )
+
+            Button(onClick = { navController.navigate(ScreenSms) }) {
+                Text(text = "Text messages")
+            }
 
             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.safeDrawing))
 

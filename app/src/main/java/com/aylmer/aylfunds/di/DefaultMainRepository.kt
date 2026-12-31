@@ -157,6 +157,10 @@ class DefaultMainRepository @Inject constructor(
         return  expDao.getPrevMonth()
     }
 
+    override suspend fun getCategoryForMerchant(merchantKey: String): String? {
+        return expDao.getCategoryForMerchant(merchantKey)
+    }
+
     override fun getExpByScope(month: Int, year: Int,newScope: String): Flow<List<ExpTrans>> {
         return if (newScope == BudgetScope.Year.name)
             expDao.getExpYear(year)

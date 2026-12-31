@@ -111,7 +111,7 @@ fun NavigationBottomBar(
     val items = listOf("Main", "Transactions", "Accounts", "Budget", "Funds")
     val screens = listOf(
         ScreenHome,
-        ScreenExpenseList,
+        ScreenExpenseList(),
         ScreenAccountList,
         ScreenBudgetList,
         ScreenFundsList)
